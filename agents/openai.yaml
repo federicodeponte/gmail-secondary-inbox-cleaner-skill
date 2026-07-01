@@ -1,0 +1,4 @@
+interface:
+  display_name: "Gmail Secondary Inbox Cleaner"
+  short_description: "Reusable Floom Gmail inbox cleaner"
+  default_prompt: "Use $gmail-secondary-inbox-cleaner to install and configure a reusable Floom worker for a secondary Gmail inbox."

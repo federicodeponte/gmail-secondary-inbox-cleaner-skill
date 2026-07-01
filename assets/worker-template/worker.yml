@@ -1,0 +1,87 @@
+schema_version: "0.3"
+name: "gmail-secondary-inbox-cleaner"
+title: "Gmail Secondary Inbox Cleaner"
+description: "Clean and classify unread Gmail for a secondary inbox on a schedule, using an explicit Gmail connection id so it never falls back to the wrong account."
+long_description: |
+  Reusable Gmail inbox cleaner for secondary or low-attention inboxes.
+
+  The worker refuses to run unless an explicit Gmail connection is provided via
+  `connected_account_id` input or `GMAIL_CONNECTION_ID` secret. This prevents a
+  scheduled worker from accidentally using a default personal Gmail connection
+  when multiple Gmail accounts exist in the same workspace.
+version: "0.1.0"
+folder: "Productivity"
+tags:
+  - gmail
+  - inbox
+  - automation
+  - composio
+  - secondary-inbox
+targets:
+  - generic
+capabilities:
+  network:
+    egress: true
+  secrets:
+    - "GMAIL_CONNECTION_ID"
+connections:
+  - app: gmail
+    allowed_tools:
+      - GMAIL_FETCH_EMAILS
+      - GMAIL_LIST_LABELS
+      - GMAIL_ADD_LABEL_TO_EMAIL
+      - GMAIL_MOVE_TO_TRASH
+exec:
+  command: "python run.py"
+  runtime: "python311"
+  runner: "e2b"
+  entry: "run.py"
+  secrets:
+    - "GMAIL_CONNECTION_ID"
+  inputs:
+    - name: "target_account"
+      kind: "scalar"
+      type: "string"
+      required: false
+      default: "secondary Gmail account"
+      label: "Target account label"
+    - name: "max_archives"
+      kind: "scalar"
+      type: "string"
+      required: false
+      default: "60"
+      label: "Max archives per run"
+    - name: "fetch_window"
+      kind: "scalar"
+      type: "string"
+      required: false
+      default: "60"
+      label: "Fetch window"
+    - name: "dry_run"
+      kind: "scalar"
+      type: "string"
+      required: false
+      default: "false"
+      label: "Dry run"
+    - name: "connected_account_id"
+      kind: "scalar"
+      type: "string"
+      required: false
+      default: ""
+      label: "Gmail connection id override"
+  outputs:
+    - name: "summary"
+      kind: "file"
+      media_type: "text/markdown"
+      path: "out/summary.md"
+      required: true
+      label: "Inbox digest"
+limits:
+  max_tool_iterations: 1
+  max_output_tokens: 4096
+  max_total_tokens: 20000
+  timeout_seconds: 240
+trigger:
+  type: schedule
+  cron: "*/15 * * * *"
+  timezone: "America/Los_Angeles"
